@@ -42,7 +42,7 @@ android {
         release {
             isMinifyEnabled = false
             val p = signingConfigs.getByName("persistent")
-            if (p.storeFile != null) signingConfig = p
+            // temp disabled signing
         }
     }
 
