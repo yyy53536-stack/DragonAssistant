@@ -51,7 +51,8 @@ jobs:
           elif [ -f gradlew ]; then
             chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
           else
-            gradle assembleDebug --no-daemon --stacktrace
+            set -o pipefail
+            gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build_out.log | grep -vE '^[[:space:]]*at org\.(gradle|jetbrains|apache|codehaus)\.' | tail -n 80
           fi
 
       - name: Upload APK
