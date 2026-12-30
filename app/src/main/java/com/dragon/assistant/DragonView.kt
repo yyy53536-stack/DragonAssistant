@@ -528,7 +528,22 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
         drawLeg(canvas, 30, 1f, 5f)
         drawHead(canvas)
         drawParticles(canvas)
+    
+    private fun drawHead(canvas: Canvas) {
+        if (px.isEmpty() || py.isEmpty()) return
+        val hx = px.first()
+        val hy = py.first()
+        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = c("#FF5A36")
+            style = android.graphics.Paint.Style.FILL
+        }
+        canvas.drawCircle(hx, hy, 18f, paint)
     }
+
+    private fun drawParticles(canvas: Canvas) {
+        // Placeholder particle renderer
+    }
+}
 
     private fun drawLeg(canvas: Canvas, i: Int, s: Float, phase: Float) {
         val stride = sin(time * (2f + 7f * blend) + phase)
@@ -547,22 +562,5 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
         line.strokeWidth = 6f * d
         canvas.drawLine(kx, ky, fx, fy, line)
         line.color = if (s > 0) c("#38C8FF") else c("#185A8E")
-
-
-    private fun drawHead(canvas: Canvas) {
-        if (px.isEmpty() || py.isEmpty()) return
-        val hx = px.first()
-        val hy = py.first()
-        val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = c("#FF5A36")
-            style = android.graphics.Paint.Style.FILL
-        }
-        canvas.drawCircle(hx, hy, 18f, paint)
-    }
-
-    private fun drawParticles(canvas: Canvas) {
-        // Placeholder particle renderer to keep Kotlin compilation intact
-    }
-
 }
 }
