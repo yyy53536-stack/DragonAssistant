@@ -46,8 +46,13 @@ jobs:
           DRAGON_KEY_PASS: ${{ secrets.DRAGON_KEY_PASS }}
           DRAGON_VERSION_CODE: ${{ github.run_number }}
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          if [ -x ./gradlew ]; then
+            ./gradlew assembleDebug --no-daemon --stacktrace
+          elif [ -f gradlew ]; then
+            chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
+          else
+            gradle assembleDebug --no-daemon --stacktrace
+          fi
 
       - name: Upload APK
         if: success()
