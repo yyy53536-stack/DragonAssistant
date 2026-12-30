@@ -21,20 +21,23 @@ android {
         create("persistent") {
             val b64 = System.getenv("DRAGON_KEYSTORE_B64")
             if (!b64.isNullOrBlank()) {
-                val ksFile = layout.buildDirectory.file("keystore/dragon.jks").get().asFile
-                ksFile.parentFile.mkdirs()
-                ksFile.writeBytes(Base64.getDecoder().decode(b64.trim()))
-                storeFile = ksFile
-                storePassword = System.getenv("DRAGON_STORE_PASS")
-                keyAlias = System.getenv("DRAGON_KEY_ALIAS")
-                keyPassword = System.getenv("DRAGON_KEY_PASS")
+                runCatching {
+                    val clean = b64.replace("\s".toRegex(), "")
+                    val bytes = Base64.getDecoder().decode(clean)
+                    val ksFile = layout.buildDirectory.file("keystore/dragon.jks").get().asFile
+                    ksFile.parentFile.mkdirs()
+                    ksFile.writeBytes(bytes)
+                    storeFile = ksFile
+                    storePassword = System.getenv("DRAGON_STORE_PASS")
+                    keyAlias = System.getenv("DRAGON_KEY_ALIAS")
+                    keyPassword = System.getenv("DRAGON_KEY_PASS")
+                }
             }
         }
     }
 
     buildTypes {
         debug {
-            val p = signingConfigs.getByName("persistent")
         }
         release {
             isMinifyEnabled = false
