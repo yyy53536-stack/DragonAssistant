@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -11,13 +13,34 @@ android {
         applicationId = "com.dragon.assistant"
         minSdk = 26
         targetSdk = 34
-        versionCode = 14
+        versionCode = (System.getenv("DRAGON_VERSION_CODE")?.toIntOrNull() ?: 14)
         versionName = "3.0"
     }
 
+    signingConfigs {
+        create("persistent") {
+            val b64 = System.getenv("DRAGON_KEYSTORE_B64")
+            if (!b64.isNullOrBlank()) {
+                val ksFile = layout.buildDirectory.file("keystore/dragon.jks").get().asFile
+                ksFile.parentFile.mkdirs()
+                ksFile.writeBytes(Base64.getDecoder().decode(b64.trim()))
+                storeFile = ksFile
+                storePassword = System.getenv("DRAGON_STORE_PASS")
+                keyAlias = System.getenv("DRAGON_KEY_ALIAS")
+                keyPassword = System.getenv("DRAGON_KEY_PASS")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            val p = signingConfigs.getByName("persistent")
+            if (p.storeFile != null) signingConfig = p
+        }
         release {
             isMinifyEnabled = false
+            val p = signingConfigs.getByName("persistent")
+            if (p.storeFile != null) signingConfig = p
         }
     }
 

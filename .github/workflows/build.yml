@@ -65,6 +65,12 @@ jobs:
           PY
 
       - name: Build Debug APK
+        env:
+          DRAGON_KEYSTORE_B64: ${{ secrets.DRAGON_KEYSTORE_B64 }}
+          DRAGON_STORE_PASS: ${{ secrets.DRAGON_STORE_PASS }}
+          DRAGON_KEY_ALIAS: ${{ secrets.DRAGON_KEY_ALIAS }}
+          DRAGON_KEY_PASS: ${{ secrets.DRAGON_KEY_PASS }}
+          DRAGON_VERSION_CODE: ${{ github.run_number }}
         run: |
           gradle assembleDebug \
             --no-daemon \
