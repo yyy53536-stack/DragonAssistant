@@ -22,7 +22,7 @@ android {
             val b64 = System.getenv("DRAGON_KEYSTORE_B64")
             if (!b64.isNullOrBlank()) {
                 runCatching {
-                    val clean = b64.replace("\s".toRegex(), "")
+                    val clean = b64.replace(Regex("""\s"""), "")
                     val bytes = Base64.getDecoder().decode(clean)
                     val ksFile = layout.buildDirectory.file("keystore/dragon.jks").get().asFile
                     ksFile.parentFile.mkdirs()
