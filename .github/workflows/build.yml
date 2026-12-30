@@ -1,4 +1,3 @@
-
 name: Build Dragon APK
 
 on:
@@ -23,42 +22,17 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Cache Persistent Signing Key
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/debug.keystore
-          key: dragon-persistent-debug-keystore-v1
-
-      - name: Ensure Fixed Debug Keystore Exists
-        run: |
-          if [ ! -f ~/.android/debug.keystore ]; then
-            mkdir -p ~/.android
-            keytool -genkey -v \
-              -keystore ~/.android/debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=DragonAssistant,O=Android,C=US"
-          fi
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
 
       - name: Check AndroidManifest XML
         run: |
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
-
           path = "app/src/main/AndroidManifest.xml"
-
           try:
               ET.parse(path)
-              print("SUCCESS: AndroidManifest.xml is valid XML.")
+              print("SUCCESS: AndroidManifest XML valid")
           except ET.ParseError as error:
               print(f"MANIFEST XML ERROR: {error}")
               raise
@@ -72,17 +46,14 @@ jobs:
           DRAGON_KEY_PASS: ${{ secrets.DRAGON_KEY_PASS }}
           DRAGON_VERSION_CODE: ${{ github.run_number }}
         run: |
-          gradle assembleDebug \
-            --no-daemon \
-            --stacktrace \
-            --info \
-            --warning-mode all
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: DragonAssistant-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 7
