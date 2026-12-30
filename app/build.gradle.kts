@@ -35,7 +35,6 @@ android {
     buildTypes {
         debug {
             val p = signingConfigs.getByName("persistent")
-            if (p.storeFile != null) signingConfig = p
         }
         release {
             isMinifyEnabled = false
