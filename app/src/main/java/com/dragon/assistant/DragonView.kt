@@ -94,25 +94,25 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
 
     private val scaleShader = LinearGradient(
         -1f, 0f, 1f, 0f,
-        intArrayOf(c("#E23A3F"), c("#8E101F"), c("#140B10")), null, Shader.TileMode.CLAMP
+        intArrayOf(c("#B3F4FDFF"), c("#995CBEFF"), c("#800E3A72")), null, Shader.TileMode.CLAMP
     )
-    private val goldShader = vertical(c("#FFF0AE"), c("#D99A28"), c("#6B3A0C"))
+    private val goldShader = vertical(c("#CCFFFFFF"), c("#A6BDEBFF"), c("#8C4A90CC"))
     private val skinShader = LinearGradient(
         0f, -11f, 0f, 9f,
-        intArrayOf(c("#D9333B"), c("#6E0B1A"), c("#120A0E")), null, Shader.TileMode.CLAMP
+        intArrayOf(c("#E6E8FAFF"), c("#CC4FA8EC"), c("#B30C2F60")), null, Shader.TileMode.CLAMP
     )
     private val flameShader = LinearGradient(
         0f, 0f, 1f, 0f,
-        intArrayOf(c("#FFE27A"), c("#F25A18"), c("#00700018")), null, Shader.TileMode.CLAMP
+        intArrayOf(c("#E6FFFFFF"), c("#B33FC4FF"), c("#000A3C8C")), null, Shader.TileMode.CLAMP
     )
-    private val coreFire = radial(c("#FFFFFFFF"), c("#CCFFF3A0"), c("#00FFB020"))
-    private val goldFire = radial(c("#FFFFD24A"), c("#BBFF6A10"), c("#00E03000"))
-    private val redFire = radial(c("#CCD92510"), c("#887A0618"), c("#00300008"))
-    private val smoke = radial(c("#99221C20"), c("#55302A30"), c("#00302A30"))
-    private val eyeGlow = radial(c("#FFFFC840"), c("#66FF7A00"), c("#00FF4000"))
+    private val coreFire = radial(c("#FFFFFFFF"), c("#CCD6F8FF"), c("#007FDBFF"))
+    private val goldFire = radial(c("#FFA8EEFF"), c("#BB2FA8FF"), c("#000A5CE0"))
+    private val redFire = radial(c("#CC1E7BE0"), c("#880B3A8C"), c("#00051A40"))
+    private val smoke = radial(c("#88DDF4FF"), c("#55A8D8F0"), c("#00A8D8F0"))
+    private val eyeGlow = radial(c("#FFB8F4FF"), c("#661EC8FF"), c("#000070FF"))
     private val iris = SweepGradient(
         0f, 0f,
-        intArrayOf(c("#FFB000"), c("#FFF27A"), c("#E85D00"), c("#FFD030"), c("#FFB000")), null
+        intArrayOf(c("#00C8FF"), c("#E0FCFF"), c("#0066E8"), c("#40E0FF"), c("#00C8FF")), null
     )
 
     // Unit shapes, reused through canvas transforms
@@ -462,13 +462,13 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
 
         canvas.save()
         canvas.translate(4f * d, 7f * d)
-        line.color = Color.BLACK
+        line.color = c("#0A2A55")
         for (k in 3 downTo 1) {
             line.alpha = 18
             line.strokeWidth = k * 4f * d
             canvas.drawPath(body, line)
         }
-        solid(canvas, body, 0x35000000)
+        solid(canvas, body, 0x250A2A55)
         canvas.restore()
 
         drawLeg(canvas, 9, -1f, 0f)
@@ -490,7 +490,7 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
                 d * (24f - abs(k) * 4f), 9f * d)
         }
 
-        solid(canvas, body, c("#170B11"))
+        solid(canvas, body, c("#550B2E5C"))
 
         for (i in n - 2 downTo 1) {
             val w = half[i]
@@ -519,7 +519,7 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
             val y0 = py[a] + tx[a] * half[a] * s * 0.92f
             val x1 = px[i] - ty[i] * half[i] * s * 0.92f
             val y1 = py[i] + tx[i] * half[i] * s * 0.92f
-            line.color = c("#FFD27A")
+            line.color = c("#8FE9FF")
             line.alpha = (50 + 150 * abs(lit)).toInt().coerceAtMost(220)
             line.strokeWidth = 1.2f * d
             canvas.drawLine(x0, y0, x1, y1, line)
@@ -542,12 +542,12 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
         val fx = kx + nx * 3f * d + tx[i] * (6f + stride * 4f) * d
         val fy = ky + ny * 3f * d + ty[i] * (6f + stride * 4f) * d
 
-        line.color = c("#19090F")
+        line.color = c("#990A2A52")
         line.strokeWidth = 8f * d
         canvas.drawLine(hx, hy, kx, ky, line)
         line.strokeWidth = 6f * d
         canvas.drawLine(kx, ky, fx, fy, line)
-        line.color = if (s > 0) c("#A91827") else c("#560C18")
+        line.color = if (s > 0) c("#D95FC8FF") else c("#A61E5FA8")
         line.strokeWidth = 4.5f * d
         canvas.drawLine(hx, hy, kx, ky, line)
         line.strokeWidth = 3f * d
@@ -561,7 +561,7 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
             canvas.rotate(dir - 60f + k * 40f)
             canvas.translate(1.5f * d, 0f)
             canvas.scale(d, d)
-            solid(canvas, clawPath, c("#FFF1CF"))
+            solid(canvas, clawPath, c("#E6F8FF"))
             canvas.restore()
         }
     }
@@ -570,7 +570,7 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
         for (k in 0..1) {
             for (j in 1 until 8) {
                 val i = k * 8 + j
-                line.color = c("#F2B84B")
+                line.color = c("#CCBFEFFF")
                 line.strokeWidth = d * (2.4f - j * 0.27f)
                 canvas.drawLine(wx[i - 1], wy[i - 1], wx[i], wy[i], line)
             }
@@ -587,7 +587,7 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
 
         canvas.save()
         canvas.translate(4f, -2f)
-        solid(canvas, horn, c("#77501C"))
+        solid(canvas, horn, c("#992E6FB8"))
         canvas.restore()
 
         if (jaw > 6f) {
@@ -600,29 +600,29 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
             matrix.mapPoints(tip)
             temp.lineTo(tip[0], tip[1])
             temp.close()
-            solid(canvas, temp, c("#47050D"))
+            solid(canvas, temp, c("#CC062250"))
             orb(canvas, glow, goldFire, 7f, 4f, 9f, (jaw * 6).toInt().coerceAtMost(230))
         }
         canvas.save()
         canvas.rotate(jaw, 2f, 3f)
         shaded(canvas, lowerJaw, skinShader)
-        solid(canvas, lowerTeeth, c("#FFF4D6"))
-        line.color = c("#D99A28")
+        solid(canvas, lowerTeeth, c("#F2FBFF"))
+        line.color = c("#7FD8FF")
         line.strokeWidth = 1.3f
         canvas.drawLine(-1f, 8f, 17f, 7f, line)
         canvas.restore()
 
         shaded(canvas, skull, skinShader)
-        line.color = c("#F0A060")
+        line.color = c("#BFF3FF")
         line.strokeWidth = 0.7f
         canvas.drawPath(skull, line)
-        solid(canvas, teeth, c("#FFF4D6"))
+        solid(canvas, teeth, c("#F2FBFF"))
 
-        line.color = c("#2A070D")
+        line.color = c("#0A2A55")
         line.strokeWidth = 1f
         for (k in 0..2) canvas.drawArc(11f + k * 3.5f, -6f, 16f + k * 3.5f, -1f, 200f, 120f, false, line)
         canvas.drawArc(-3f, -3f, 8f, 8f, 90f, 130f, false, line)
-        fill.color = c("#140307")
+        fill.color = c("#041433")
         canvas.drawOval(21.5f, -4.5f, 24.5f, -2.5f, fill)
 
         val open = if (blend < 0.5f && time % 4.2f > 4.02f) 0.1f else 1f
@@ -634,21 +634,21 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
         fill.shader = iris
         canvas.drawOval(-3.2f, -2.3f, 3.2f, 2.3f, fill)
         fill.shader = null
-        fill.color = c("#160200")
+        fill.color = c("#02122E")
         canvas.drawOval(-0.6f, -2.1f, 0.6f, 2.1f, fill)
         fill.color = Color.WHITE
         canvas.drawCircle(1.2f, -0.9f, 0.55f, fill)
         canvas.restore()
 
-        line.color = c("#1C050A")
+        line.color = c("#0B2A52")
         line.strokeWidth = 2.8f
         canvas.drawLine(1f, -8.5f, 11f, -5.5f, line)
-        line.color = c("#E2903A")
+        line.color = c("#8FE6FF")
         line.strokeWidth = 0.8f
         canvas.drawLine(0f, -9.8f, 11f, -6.8f, line)
 
         shaded(canvas, horn, goldShaderHorn)
-        line.color = c("#FFF0AE")
+        line.color = c("#E0FBFF")
         line.strokeWidth = 0.6f
         canvas.drawPath(horn, line)
         canvas.restore()
@@ -657,7 +657,7 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
     private val floatArrayOfTip = FloatArray(2)
     private val goldShaderHorn = LinearGradient(
         0f, -19f, 0f, -7f,
-        intArrayOf(c("#FFF4BE"), c("#D99A28"), c("#70400E")), null, Shader.TileMode.CLAMP
+        intArrayOf(c("#F2FFFFFF"), c("#CC9FDFFF"), c("#B32E6FB8")), null, Shader.TileMode.CLAMP
     )
 
     private fun drawParticles(canvas: Canvas) {
@@ -678,7 +678,7 @@ class DragonView(context: Context) : View(context), Choreographer.FrameCallback 
                     2 -> orb(canvas, fill, goldFire, p.x, p.y, p.size * (0.9f + 1.4f * t), 240)
                     3 -> orb(canvas, glow, coreFire, p.x, p.y, p.size * (0.7f + t), 255)
                     else -> {
-                        line.color = c("#FFB534")
+                        line.color = c("#9FE8FF")
                         line.alpha = a
                         line.strokeWidth = p.size
                         canvas.drawLine(p.x, p.y, p.x - p.vx * 0.04f, p.y - p.vy * 0.04f, line)
