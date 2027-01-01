@@ -1,3 +1,4 @@
+
 name: Build Dragon APK
 
 on:
@@ -22,44 +23,60 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
+      - name: Cache Persistent Signing Key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: dragon-persistent-debug-keystore-v1
+
+      - name: Ensure Fixed Debug Keystore Exists
+        run: |
+          if [ ! -f ~/.android/debug.keystore ]; then
+            mkdir -p ~/.android
+            keytool -genkey -v \
+              -keystore ~/.android/debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=DragonAssistant,O=Android,C=US"
+          fi
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
 
       - name: Check AndroidManifest XML
         run: |
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
+
           path = "app/src/main/AndroidManifest.xml"
+
           try:
               ET.parse(path)
-              print("SUCCESS: AndroidManifest XML valid")
+              print("SUCCESS: AndroidManifest.xml is valid XML.")
           except ET.ParseError as error:
               print(f"MANIFEST XML ERROR: {error}")
               raise
           PY
 
       - name: Build Debug APK
-        env:
-          DRAGON_KEYSTORE_B64: ${{ secrets.DRAGON_KEYSTORE_B64 }}
-          DRAGON_STORE_PASS: ${{ secrets.DRAGON_STORE_PASS }}
-          DRAGON_KEY_ALIAS: ${{ secrets.DRAGON_KEY_ALIAS }}
-          DRAGON_KEY_PASS: ${{ secrets.DRAGON_KEY_PASS }}
-          DRAGON_VERSION_CODE: ${{ github.run_number }}
         run: |
-          if [ -x ./gradlew ]; then
-            ./gradlew assembleDebug --no-daemon --stacktrace
-          elif [ -f gradlew ]; then
-            chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace
-          else
-            set -o pipefail
-            gradle assembleDebug --no-daemon --stacktrace 2>&1 | tee build_out.log | grep -vE '^[[:space:]]*at org\.(gradle|jetbrains|apache|codehaus)\.' | tail -n 80
-          fi
+          gradle assembleDebug \
+            --no-daemon \
+            --stacktrace \
+            --info \
+            --warning-mode all
 
       - name: Upload APK
         if: success()
         uses: actions/upload-artifact@v4
         with:
           name: DragonAssistant-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
